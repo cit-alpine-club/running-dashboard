@@ -13,10 +13,10 @@
     "topic": null
   },
   "dateRange": {
-    "after": "2026-09-14T00:00:00+00:00",
+    "after": "2026-09-15T00:00:00+00:00",
     "before": null
   },
-  "exportedAt": "2026-12-13T06:40:22.558125+00:00",
+  "exportedAt": "2026-12-14T06:51:49.4352664+00:00",
   "messages": [
     {
       "id": "1549397039605874698",
@@ -3800,7 +3800,29 @@
       ],
       "embeds": [],
       "stickers": [],
-      "reactions": [],
+      "reactions": [
+        {
+          "emoji": {
+            "id": "",
+            "name": "\uD83D\uDCAE",
+            "code": "white_flower",
+            "isAnimated": false,
+            "imageUrl": "screenshots_backup/1f4ae-1e3705a5d4b31dc1.svg"
+          },
+          "count": 1,
+          "users": [
+            {
+              "id": "937626636680052747",
+              "name": "yoshida_keijo",
+              "discriminator": "0000",
+              "nickname": "吉田遥翔",
+              "color": "#945FFF",
+              "isBot": false,
+              "avatarUrl": "screenshots_backup/5a87365a0180181b1fef967559011fe8-9dbe3874fef7c37b.png"
+            }
+          ]
+        }
+      ],
       "mentions": [],
       "inlineEmojis": []
     }
