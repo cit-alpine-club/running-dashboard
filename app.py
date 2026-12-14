@@ -72,6 +72,26 @@ def get_display_name(name: str, name_map: dict) -> str:
     return name
 
 
+def member_key(name: str) -> str:
+    """空白や _ の有無だけが違う名前を同一人物とみなすためのキー。"""
+    return re.sub(r'[\s_]', '', unicodedata.normalize('NFC', name))
+
+
+def unify_member_names(rows: list[dict]) -> None:
+    """Discord の表示名変更などで表記が分かれた部員を1人にまとめる。
+
+    姓を正しく取り出せるよう、姓名の区切りがある表記を優先する。
+    """
+    canonical = {}
+    for row in rows:
+        name = row['投稿者']
+        key = member_key(name)
+        if key not in canonical or (canonical[key] == key and name != key):
+            canonical[key] = name
+    for row in rows:
+        row['投稿者'] = canonical[member_key(row['投稿者'])]
+
+
 def load_data():
     rows = []
     try:
@@ -82,6 +102,7 @@ def load_data():
                 rows.append(row)
     except FileNotFoundError:
         pass
+    unify_member_names(rows)
     return rows
 
 
@@ -217,6 +238,8 @@ def index():
 def member_detail(name):
     rows = load_data()
     stats = calc_stats(rows)
+    # 表記が違う旧URLでも開けるようにする
+    name = next((m for m in stats if member_key(m) == member_key(name)), name)
     if name not in stats:
         abort(404)
     s = stats[name]
