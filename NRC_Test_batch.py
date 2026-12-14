@@ -6,9 +6,11 @@
 
 import sys
 import io
+import os
 import pytesseract
 import re
 import csv
+from collections import Counter
 from datetime import datetime
 from PIL import Image, ImageEnhance
 from pathlib import Path
@@ -39,41 +41,121 @@ def _ocr_texts(img) -> list[str]:
     return texts
 
 
-def _extract_distance(img) -> float | None:
-    """上部クロップ＋複数バリアントで距離を抽出する。"""
+# ラン結果画面の判定に使う見出し。スプリット画面（ペース・高低差）と
+# 月間集計画面（ペース・時間）には2種類しか出ないため、3種類以上を条件にする。
+_RESULT_LABELS = ('ペース', '時間', 'テンポ', '高低差', '心拍')
+
+# 距離の大きな斜体数字は縮小した方が正しく読めるため、この幅(px)でも OCR する
+SMALL_WIDTHS = (300, 410)
+
+
+def _ocr_small_texts(img) -> list[str]:
+    """画面上半分を縮小して OCR する（距離の読み取り用）。"""
     w, h = img.size
-    top = img.crop((0, 0, w, int(h * 0.50)))
-
-    for candidate_img in [top, img]:
-        for text in _ocr_texts(candidate_img):
-            # 通常: 5.07  コンマ誤読: 5,07
-            m = re.search(r'\b(\d{1,3}[.,]\d{1,2})\b', text)
-            if m:
-                return float(m.group(1).replace(',', '.'))
-            # OCRがスペースを挟む: "5 07" → 5.07
-            m = re.search(r'\b(\d{1,2})\s+(\d{2})\b', text)
-            if m and 1 <= int(m.group(1)) <= 99:
-                return float(f"{m.group(1)}.{m.group(2)}")
-    return None
+    top = img.crop((0, 0, w, h // 2)).convert('L')
+    texts = []
+    for width in SMALL_WIDTHS:
+        small = top.resize((width, max(1, round(top.height * width / w))), Image.LANCZOS)
+        for psm in (6, 11):
+            texts.append(pytesseract.image_to_string(small, lang='eng', config=f'--psm {psm}'))
+    return texts
 
 
-def _extract_pace(texts: list[str]) -> str | None:
-    """ペース (M'SS) を複数テキストから抽出する。"""
-    # シングルクォート・ダブルクォート・バッククォート等の誤読を吸収
-    pattern = re.compile(r"(\d{1,2})\s*[''\"'`'']\s*(\d{2})")
+def is_run_result(texts: list[str]) -> bool:
+    """NRC の「1回のランの結果画面」かどうかを判定する。
+
+    写真・スプリット画面・ランキング・月間集計を集計に含めないためのチェック。
+    """
+    joined = re.sub(r'\s', '', ''.join(texts))
+    if 'カロリ' in joined:
+        return True
+    return sum(label in joined for label in _RESULT_LABELS) >= 3
+
+
+def pace_to_seconds(pace: str | None) -> int | None:
+    m = re.fullmatch(r"(\d{1,2})'(\d{2})", pace or '')
+    return int(m.group(1)) * 60 + int(m.group(2)) if m else None
+
+
+def time_to_seconds(time_str: str | None) -> int | None:
+    if not re.fullmatch(r'\d{1,2}:\d{2}(:\d{2})?', time_str or ''):
+        return None
+    secs = 0
+    for part in time_str.split(':'):
+        secs = secs * 60 + int(part)
+    return secs
+
+
+def is_consistent(distance, pace: str | None, time_str: str | None) -> bool:
+    """距離 × ペース ≒ 時間 が成り立つか。"""
+    try:
+        dist = float(distance)
+    except (TypeError, ValueError):
+        return False
+    pace_sec, time_sec = pace_to_seconds(pace), time_to_seconds(time_str)
+    if not dist or not pace_sec or not time_sec:
+        return False
+    # ペースは秒単位の表示なので、ずれは最大でも「1kmあたり約1秒」に収まる。
+    # 距離は 0.01km 単位の表示なので、その分 (ペースの1%) も見込む。
+    return abs(dist * pace_sec - time_sec) <= dist + pace_sec * 0.01 + 1
+
+
+def _distance_candidates(texts: list[str]) -> Counter:
+    found = Counter()
     for text in texts:
-        m = pattern.search(text)
-        if m:
-            return f"{m.group(1)}'{m.group(2)}"
-    return None
+        # 通常: 5.07  コンマ誤読: 5,07
+        for m in re.finditer(r'(?<![\d.,:])(\d{1,3})[.,](\d{1,2})(?![\d:])', text):
+            found[float(f'{m.group(1)}.{m.group(2)}')] += 2
+        # OCRがスペースを挟む: "5 07" → 5.07（誤検出しやすいので重みを下げる）
+        for m in re.finditer(r'(?<![\d.,:])(\d{1,2}) (\d{2})(?![\d:.,])', text):
+            found[float(f'{m.group(1)}.{m.group(2)}')] += 1
+    found.pop(0.0, None)
+    return found
 
 
-def _extract_time(texts: list[str]) -> str | None:
+def _pace_candidates(texts: list[str]) -> Counter:
+    """ペース (M'SS) の候補。引用符類の誤読を吸収する。"""
+    quotes = r"['\"`´‘’“”]"
+    found = Counter()
     for text in texts:
-        matches = re.findall(r'(\d{1,2}:\d{2}(?::\d{2})?)', text)
-        if matches:
-            return matches[-1]
-    return None
+        for m in re.finditer(rf'(?<!\d)(\d{{1,2}}) ?{quotes}{{1,2}} ?([0-5]\d)(?!\d|:)', text):
+            found[f"{int(m.group(1))}'{m.group(2)}"] += 1
+    return found
+
+
+def _time_candidates(texts: list[str]) -> Counter:
+    found = Counter()
+    for text in texts:
+        for m in re.finditer(r'(?<![\d:])(\d{1,2}:[0-5]\d(?::[0-5]\d)?)(?![\d:])', text):
+            found[m.group(1)] += 1
+    return found
+
+
+def extract_run_values(full_texts: list[str], top_texts: list[str]) -> dict:
+    """距離・ペース・時間を、互いに矛盾しない組み合わせを優先して選ぶ。
+
+    OCR は前処理ごとに違う読み間違いをするため、全候補を集めて
+    「距離 × ペース ≒ 時間」で検算し、成り立つ組のうち最も多く読めたものを採用する。
+    """
+    texts = top_texts + full_texts
+    distances = _distance_candidates(texts)
+    paces = _pace_candidates(texts)
+    times = _time_candidates(texts)
+
+    consistent = [
+        (distances[d] + paces[p] + times[t], d, p, t)
+        for d in distances for p in paces for t in times
+        if is_consistent(d, p, t)
+    ]
+    if consistent:
+        _, distance, pace, time_str = max(consistent)
+        return {'distance': distance, 'pace': pace, 'time': time_str}
+
+    # 検算が成り立つ組がない → 最も多く読めた値を採用（パイプラインの要確認一覧に載る）
+    def best(counter: Counter):
+        return counter.most_common(1)[0][0] if counter else None
+
+    return {'distance': best(distances), 'pace': best(paces), 'time': best(times)}
 
 
 def _extract_elevation(texts: list[str]) -> str | None:
@@ -82,6 +164,44 @@ def _extract_elevation(texts: list[str]) -> str | None:
         if m:
             return m.group(1) + ' m'
     return None
+
+
+# 今回の実行で集計に含めなかった画像 (パス, 理由)
+skipped_images: list[tuple[Path, str]] = []
+
+
+def find_suspicious_rows(rows: list[dict]) -> list[dict]:
+    """距離・ペース・時間が欠けている、または計算が合わない記録を返す。
+
+    全項目が '--' の行は「集計対象外」の印なので除く。
+    """
+    columns = ['距離(km)', '平均ペース', '時間']
+    return [
+        row for row in rows
+        if any(row.get(c, '--') != '--' for c in columns + ['高低差'])
+        and not is_consistent(*(row.get(c) for c in columns))
+    ]
+
+
+def report_review_items(all_rows: list[dict]) -> None:
+    """人の確認が必要なものをログと GitHub Actions の Summary に出力する。"""
+    lines = ['', '### 要確認の記録（距離・ペース・時間が合わない）']
+    suspicious = find_suspicious_rows(all_rows)
+    lines += [
+        f"- ⚠️ {r['投稿者']} {r['日付']}: {r['距離(km)']} km / {r['平均ペース']} / {r['時間']} ({r['ファイル名']})"
+        for r in suspicious
+    ] or ['- なし']
+    lines += ['', '### 集計に含めなかった画像']
+    lines += [
+        f'- {path.parent.parent.name}/{path.parent.name}/{path.name}: {reason}'
+        for path, reason in skipped_images
+    ] or ['- なし']
+
+    print('\n'.join(lines))
+    summary_file = os.environ.get('GITHUB_STEP_SUMMARY')
+    if summary_file:
+        with open(summary_file, 'a', encoding='utf-8') as f:
+            f.write('\n'.join(lines) + '\n')
 
 
 def extract_data_from_image(image_path: str) -> dict:
@@ -95,17 +215,24 @@ def extract_data_from_image(image_path: str) -> dict:
             datetime.fromtimestamp(file_path.stat().st_mtime).strftime('%Y-%m-%d')
 
         texts = _ocr_texts(img)
-        distance = _extract_distance(img)
-        pace = _extract_pace(texts)
-        time_str = _extract_time(texts)
+        if not is_run_result(texts):
+            return {
+                'date': date_str, 'filename': file_path.name, 'is_run': False,
+                'distance': None, 'pace': None, 'time': None, 'elevation': None,
+            }
+
+        w, h = img.size
+        top_texts = _ocr_small_texts(img) + _ocr_texts(img.crop((0, 0, w, h // 2)))
+        values = extract_run_values(texts, top_texts)
         elevation = _extract_elevation(texts)
 
         return {
             'date': date_str,
             'filename': file_path.name,
-            'distance': distance,
-            'pace': pace,
-            'time': time_str,
+            'is_run': True,
+            'distance': values['distance'],
+            'pace': values['pace'],
+            'time': values['time'],
             'elevation': elevation,
         }
 
@@ -162,7 +289,9 @@ def process_week_folder(week_folder: Path) -> list:
             continue  # 既処理済み → OCRスキップ
         data = extract_data_from_image(str(image_path))
         if data['distance'] is None and data['pace'] is None and data['time'] is None:
-            print(f"  スキップ (NRC画像でない): {image_path.name}")
+            reason = 'ランの結果画面でない' if data.get('is_run') is False else '数値を読み取れない'
+            print(f"  スキップ ({reason}): {image_path.name}")
+            skipped_images.append((image_path, reason))
             continue
         results.append(data)
 
@@ -302,6 +431,8 @@ def process_all_screenshots(screenshots_dir: str) -> None:
             writer.writeheader()
             writer.writerows(all_rows)
         print(f"\n✓ 全体集計CSV出力: {overall_csv}")
+
+    report_review_items(all_rows)
     
     print("\n✓ 全メンバーの処理完了")
 
