@@ -13,107 +13,11 @@
     "topic": null
   },
   "dateRange": {
-    "after": "2026-09-25T00:00:00+00:00",
+    "after": "2026-09-26T00:00:00+00:00",
     "before": null
   },
-  "exportedAt": "2026-12-24T21:44:15.4089113+00:00",
+  "exportedAt": "2026-12-25T21:44:46.2919441+00:00",
   "messages": [
-    {
-      "id": "1552982132748582953",
-      "type": "Default",
-      "timestamp": "2026-09-25T09:56:33.46+00:00",
-      "timestampEdited": null,
-      "callEndedTimestamp": null,
-      "isPinned": false,
-      "content": "歩荷32kg60分",
-      "author": {
-        "id": "1366366819991949312",
-        "name": "keta1221_33543",
-        "discriminator": "0000",
-        "nickname": "豊口渓太",
-        "color": "#E74C3C",
-        "isBot": false,
-        "roles": [
-          {
-            "id": "1351762586462322803",
-            "name": "1年生",
-            "color": "#E74C3C",
-            "position": 5
-          }
-        ],
-        "avatarUrl": "screenshots_backup/f11304c37a7af1605e0477874ac201af-591809b235c3348b.png"
-      },
-      "attachments": [],
-      "embeds": [],
-      "stickers": [],
-      "reactions": [
-        {
-          "emoji": {
-            "id": "",
-            "name": "\uD83C\uDF8C",
-            "code": "crossed_flags",
-            "isAnimated": false,
-            "imageUrl": "screenshots_backup/1f38c-6bdccdf116bd9949.svg"
-          },
-          "count": 1,
-          "users": [
-            {
-              "id": "937626636680052747",
-              "name": "yoshida_keijo",
-              "discriminator": "0000",
-              "nickname": "吉田遥翔",
-              "color": null,
-              "isBot": false,
-              "avatarUrl": "screenshots_backup/5a87365a0180181b1fef967559011fe8-9dbe3874fef7c37b.png"
-            }
-          ]
-        },
-        {
-          "emoji": {
-            "id": "",
-            "name": "\uD83D\uDE2E",
-            "code": "open_mouth",
-            "isAnimated": false,
-            "imageUrl": "screenshots_backup/1f62e-fe39607348488957.svg"
-          },
-          "count": 1,
-          "users": [
-            {
-              "id": "937626636680052747",
-              "name": "yoshida_keijo",
-              "discriminator": "0000",
-              "nickname": "吉田遥翔",
-              "color": null,
-              "isBot": false,
-              "avatarUrl": "screenshots_backup/5a87365a0180181b1fef967559011fe8-9dbe3874fef7c37b.png"
-            }
-          ]
-        },
-        {
-          "emoji": {
-            "id": "",
-            "name": "\uD83D\uDE05",
-            "code": "sweat_smile",
-            "isAnimated": false,
-            "imageUrl": "screenshots_backup/1f605-42b4333b85a53910.svg"
-          },
-          "count": 1,
-          "users": [
-            {
-              "id": "937626636680052747",
-              "name": "yoshida_keijo",
-              "discriminator": "0000",
-              "nickname": "吉田遥翔",
-              "color": null,
-              "isBot": false,
-              "avatarUrl": "screenshots_backup/5a87365a0180181b1fef967559011fe8-9dbe3874fef7c37b.png"
-            }
-          ]
-        }
-      ],
-      "mentions": [],
-      "inlineEmojis": []
-    },
     {
       "id": "1553816053891473531",
       "type": "Default",
@@ -3340,5 +3244,5 @@
       "inlineEmojis": []
     }
   ],
-  "messageCount": 64
+  "messageCount": 63
 }
