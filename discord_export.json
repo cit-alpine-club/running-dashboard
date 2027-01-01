@@ -13,10 +13,10 @@
     "topic": null
   },
   "dateRange": {
-    "after": "2026-10-02T00:00:00+00:00",
+    "after": "2026-10-03T00:00:00+00:00",
     "before": null
   },
-  "exportedAt": "2026-12-31T22:24:55.3723344+00:00",
+  "exportedAt": "2027-01-01T22:29:39.1925476+00:00",
   "messages": [
     {
       "id": "1556458187937423471",
@@ -3083,7 +3083,29 @@
       ],
       "embeds": [],
       "stickers": [],
-      "reactions": [],
+      "reactions": [
+        {
+          "emoji": {
+            "id": "",
+            "name": "\uD83D\uDCAE",
+            "code": "white_flower",
+            "isAnimated": false,
+            "imageUrl": "screenshots_backup/1f4ae-1e3705a5d4b31dc1.svg"
+          },
+          "count": 1,
+          "users": [
+            {
+              "id": "937626636680052747",
+              "name": "yoshida_keijo",
+              "discriminator": "0000",
+              "nickname": "吉田遥翔",
+              "color": "#945FFF",
+              "isBot": false,
+              "avatarUrl": "screenshots_backup/5a87365a0180181b1fef967559011fe8-9dbe3874fef7c37b.png"
+            }
+          ]
+        }
+      ],
       "mentions": [],
       "inlineEmojis": []
     },
@@ -3170,7 +3192,141 @@
           "imageUrl": "screenshots_backup/1f305-41630aebbdb25917.svg"
         }
       ]
+    },
+    {
+      "id": "1588456999421607946",
+      "type": "Default",
+      "timestamp": "2027-01-01T07:21:00.766+00:00",
+      "timestampEdited": null,
+      "callEndedTimestamp": null,
+      "isPinned": false,
+      "content": "",
+      "author": {
+        "id": "1366366819991949312",
+        "name": "keta1221_33543",
+        "discriminator": "0000",
+        "nickname": "豊口渓太",
+        "color": "#E74C3C",
+        "isBot": false,
+        "roles": [
+          {
+            "id": "1351762586462322803",
+            "name": "1年生",
+            "color": "#E74C3C",
+            "position": 5
+          }
+        ],
+        "avatarUrl": "screenshots_backup/1b1fe31742b7c4789cd54db02b58bf37-45915e84076cdd1f.png"
+      },
+      "attachments": [
+        {
+          "id": "1588456999014768711",
+          "url": "screenshots_backup/Screenshot_2027-01-01-16-20-39-42_b41b76f6-03c6776549aafd70.jpg",
+          "fileName": "Screenshot_2027-01-01-16-20-39-42_b41b76f68239b499f046c4c1a70ac1ea.jpg",
+          "fileSizeBytes": 91277
+        }
+      ],
+      "embeds": [],
+      "stickers": [],
+      "reactions": [
+        {
+          "emoji": {
+            "id": "",
+            "name": "\uD83D\uDCAE",
+            "code": "white_flower",
+            "isAnimated": false,
+            "imageUrl": "screenshots_backup/1f4ae-1e3705a5d4b31dc1.svg"
+          },
+          "count": 1,
+          "users": [
+            {
+              "id": "937626636680052747",
+              "name": "yoshida_keijo",
+              "discriminator": "0000",
+              "nickname": "吉田遥翔",
+              "color": "#945FFF",
+              "isBot": false,
+              "avatarUrl": "screenshots_backup/5a87365a0180181b1fef967559011fe8-9dbe3874fef7c37b.png"
+            }
+          ]
+        }
+      ],
+      "mentions": [],
+      "inlineEmojis": []
+    },
+    {
+      "id": "1588463615181201528",
+      "type": "Default",
+      "timestamp": "2027-01-01T07:47:18.086+00:00",
+      "timestampEdited": null,
+      "callEndedTimestamp": null,
+      "isPinned": false,
+      "content": "",
+      "author": {
+        "id": "1323665303321706646",
+        "name": "gakuto_opape_94355",
+        "discriminator": "0000",
+        "nickname": "村越 岳人",
+        "color": "#C27C0E",
+        "isBot": false,
+        "roles": [
+          {
+            "id": "1004369221288992859",
+            "name": "主将補",
+            "color": "#C27C0E",
+            "position": 14
+          },
+          {
+            "id": "1351763592675983431",
+            "name": "2年生",
+            "color": "#CACACA",
+            "position": 6
+          }
+        ],
+        "avatarUrl": "screenshots_backup/7108009e7d9fa2f094a3160f0061ffd9-9085ee57dfc6579f.png"
+      },
+      "attachments": [
+        {
+          "id": "1588463614560309308",
+          "url": "screenshots_backup/IMG_0874-2315f00d4061f680.png",
+          "fileName": "IMG_0874.png",
+          "fileSizeBytes": 176765
+        },
+        {
+          "id": "1588463614946443296",
+          "url": "screenshots_backup/IMG_0873-f96f72ae1d501c81.png",
+          "fileName": "IMG_0873.png",
+          "fileSizeBytes": 946468
+        }
+      ],
+      "embeds": [],
+      "stickers": [],
+      "reactions": [
+        {
+          "emoji": {
+            "id": "",
+            "name": "\uD83D\uDCAE",
+            "code": "white_flower",
+            "isAnimated": false,
+            "imageUrl": "screenshots_backup/1f4ae-1e3705a5d4b31dc1.svg"
+          },
+          "count": 1,
+          "users": [
+            {
+              "id": "937626636680052747",
+              "name": "yoshida_keijo",
+              "discriminator": "0000",
+              "nickname": "吉田遥翔",
+              "color": "#945FFF",
+              "isBot": false,
+              "avatarUrl": "screenshots_backup/5a87365a0180181b1fef967559011fe8-9dbe3874fef7c37b.png"
+            }
+          ]
+        }
+      ],
+      "mentions": [],
+      "inlineEmojis": []
     }
   ],
-  "messageCount": 58
+  "messageCount": 60
 }
